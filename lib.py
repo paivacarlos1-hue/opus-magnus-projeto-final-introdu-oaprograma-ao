@@ -13,10 +13,11 @@ def carrega_jogadores():
 # Geração inicial das regras e do baralho
 baralho1 = []
 baralho2 = []
+cartas_jogadas = []
 vez = True # PRECISA DE ALTERAÇÃO: inicialmente, a ideia é que 'True' é sua vez, e 'False' e a vez do bot. Se quiser deixar como está, "importe" vez também (lib.vez)
 
-def failsafe(t): # t: Texto (mensagem incorreta)
-    return 'f"{t}": Entrada inválida, tente novamente!'
+def failsafe(t, m='Entrada inválida, tente novamente!'): # t: Termo incorreto, m: Mensagem
+    return 'f"{t}": {m}'
 
 def g_numero():
     numero = random.randint(0, 13)
@@ -77,18 +78,27 @@ def f_bloqueio(l1): # l1: Quem usou a carta
     else:
         vez = False
 
-def g_baralho(l):
+def g_baralho(l): # l: Baralho (lista)
     for i in range(7):
         g_carta(l)
-    
-# Cria o seu baralho
-g_baralho(baralho1)
 
-# Cria o baralho do bot
-g_baralho(baralho2)
+def jogada_valida(c): # c: Carta a jogar
+    pass
 
-# Exibição
-print('=== Seu baralho ===')
-for i in range(len(baralho1)):
-    print(f'- {baralho1[i]}')
-print('=== === ===')
+def jogar_carta(p, l): # p: Posição, l: Baralho (lista)
+    while True:
+        pos = input('Qual carta deseja jogar? (Por ordem numérica; ex: primeira carta, número 1, sem começar pelo 0)').strip()
+        if pos.isdigit():
+            pos = int(pos) - 1
+            if 1 <= pos + 1 <= len(l):
+                c_ajogar = l[pos]
+                if jogada_valida(c_ajogar):
+                    c_jogada = l.pop(pos)
+                    cartas_jogadas.append(c_jogada)
+                    return c_jogada
+                else:
+                    failsafe(c_ajogar, 'Jogada inválida, tente novamente com outra carta!')
+            else:
+                failsafe(pos)
+        else:
+            failsafe(pos)
