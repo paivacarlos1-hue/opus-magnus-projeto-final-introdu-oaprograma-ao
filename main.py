@@ -2,6 +2,8 @@
 # Funções e variáveis necessárias
 import lib
 turno = lib.vez # True: você, False: bot
+while turno == True:
+    print('É a sua vez')
 b1 = lib.baralho1
 b2 = lib.baralho2
 jogo = lib.cartas_jogadas
