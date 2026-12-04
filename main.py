@@ -4,6 +4,7 @@ import lib
 turno = lib.vez # True: você, False: bot
 b1 = lib.baralho1
 b2 = lib.baralho2
+jogo = lib.cartas_jogadas
 gerar_baralho = lib.g_baralho
 fsafe = lib.failsafe
 gerar_numero = lib.g_numero
@@ -13,6 +14,8 @@ adicionar_carta = lib.add_carta
 coringa = lib.f_coringa
 bloqueio = lib.f_bloqueio
 mudanca = lib.f_mudanca
+j_valida = lib.jogada_valida
+jogada = lib.jogar_carta
 
 # Cria o seu baralho
 gerar_baralho(b1)
