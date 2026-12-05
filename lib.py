@@ -67,7 +67,7 @@ def f_mudanca(l): # l: Baralho (lista)
     while True:
         n_cor = input('Qual a cor? ').strip().lower()
         if n_cor in ('amarelo', 'azul', 'verde', 'vermelho'):
-            return n_cor
+            return n_cor.capitalize()
         else:
             print(failsafe(n_cor))
 
@@ -83,36 +83,59 @@ def g_baralho(l): # l: Baralho (lista)
         g_carta(l)
 
 def jogada_valida(c): # c: Carta a jogar
-    ultima_c = cartas_jogadas[-1]
-    # Essa parte não está otimizada! 0_o
-    if (('0' in ultima_c and '0' in c) or ('1' in ultima_c and '1' in c) or ('2' in ultima_c and '2' in c) or ('3' in ultima_c and '3' in c) or ('4' in ultima_c and '4' in c) or ('5' in ultima_c and '5' in c) or ('6' in ultima_c and '6' in c) or ('7' in ultima_c and '7' in c) or ('8' in ultima_c and '8' in c) or ('9' in ultima_c and '9' in c)) or (('Vermelho' in ultima_c and 'Vermelho' in c) or ('Verde' in ultima_c and 'Verde' in c) or ('Azul' in ultima_c and 'Azul' in c) or ('Amarelo' in ultima_c and 'Amarelo' in c)) or ('Carta de mudança de cor' in c):
-        return True
+    if not cartas_jogadas:
+        g_carta(cartas_jogadas)
     else:
-        return False
+        ultima_c = cartas_jogadas[-1]
+        # Essa parte não está otimizada! 0_o
+        if (('0' in ultima_c and '0' in c) or ('1' in ultima_c and '1' in c) or ('+2' in ultima_c and '+2' in c) or ('2' in ultima_c and '2' in c) or ('3' in ultima_c and '3' in c) or ('+4' in ultima_c and '+4' in c) or ('4' in ultima_c and '4' in c) or ('5' in ultima_c and '5' in c) or ('6' in ultima_c and '6' in c) or ('7' in ultima_c and '7' in c) or ('8' in ultima_c and '8' in c) or ('9' in ultima_c and '9' in c)) or (('Vermelho' in ultima_c and 'Vermelho' in c) or ('Verde' in ultima_c and 'Verde' in c) or ('Azul' in ultima_c and 'Azul' in c) or ('Amarelo' in ultima_c and 'Amarelo' in c)) or ('Carta de mudança de cor' in c):
+            return True
+        else:
+            return False
 
-def jogar_carta(j=False, p=len(baralho1)-1, l=baralho2): # j: Jogador (True para você, False para bot), p: Posição (só necessária caso j seja True), l: Baralho (lista)
+def jogar_carta(j): # j: Se é jogador (True para você, False para bot)
     if j:
+        # Jogador
         while True:
             pos = input('Qual carta deseja jogar? (Por ordem numérica; ex: primeira carta, número 1, sem começar pelo 0)').strip()
+            jogadas_validasJog = []
+            for i in range(len(baralho1)):
+                if jogada_valida(baralho1[i]):
+                    jogadas_validasJog.append(baralho1[i])
+            if not jogadas_validasJog:
+                print('Sem cartas! Você puxa uma carta.')
+                g_carta(baralho1)
+                vez = False
+                return baralho1[-1]
             if pos.isdigit():
                 pos = int(pos) - 1
-                if 1 <= pos + 1 <= len(l):
-                    c_ajogar = l[pos]
-                    if jogada_valida(c_ajogar):
-                        c_jogada = l.pop(pos)
+                if 1 <= pos + 1 <= len(baralho1):
+                    c_ajogar = baralho1[pos]
+                    if c_ajogar in jogadas_validasJog:
+                        print('Você joga uma carta.')
+                        c_jogada = baralho1.pop(pos)
                         cartas_jogadas.append(c_jogada)
                         return c_jogada
                     else:
-                        failsafe(c_ajogar, 'Jogada inválida, tente novamente com outra carta!')
+                        print(failsafe(c_ajogar, 'Jogada inválida, tente novamente com outra carta!'))
                 else:
-                    failsafe(pos)
+                    print(failsafe(pos))
             else:
-                failsafe(pos)
+                print(failsafe(pos))
     else:
         # Bot
-        jogadas_validas = []
-        for i in range(len(l)):
-            if jogada_valida(l[i]):
-                jogadas_validas.append(l[i])
-        c_escolhida = random.randint(0, len(jogadas_validas)-1)
-        return jogadas_validas[c_escolhida]
+        jogadas_validasBot = []
+        for i in range(len(baralho2)):
+            if jogada_valida(baralho2[i]):
+                jogadas_validasBot.append(baralho2[i])
+        if jogadas_validasBot:
+            print('O adversário joga uma carta.')
+            c_escolhida = random.randint(0, len(jogadas_validasBot)-1)
+            c_jogada = baralho2.pop(c_escolhida)
+            cartas_jogadas.append(c_jogada)
+            return c_jogada
+        else:
+            print('Sem cartas! O adversário puxa uma carta.')
+            g_carta(baralho2)
+            vez = True
+            return baralho2[-1]
